@@ -1,4 +1,8 @@
 /* ============ 基础 ============ */
+:root {
+    --controls-width: 264px;
+}
+
 body {
     margin: 0;
     overflow: hidden;
@@ -9,7 +13,7 @@ body {
 
 #canvas-container {
     position: absolute;
-    inset: 0;
+    inset: 0 var(--controls-width) 0 0;
     z-index: 1;
 }
 
@@ -56,7 +60,7 @@ body {
 /* ============ UI 层 ============ */
 #ui-layer {
     position: absolute;
-    inset: 0;
+    inset: 0 var(--controls-width) 0 0;
     z-index: 10;
     pointer-events: none;
     display: flex;
@@ -85,20 +89,25 @@ h1 {
 
 /* ============ 控制按钮 ============ */
 .controls-wrapper {
-    position: absolute;
-    top: 30px;
-    right: 30px;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--controls-width);
+    box-sizing: border-box;
+    padding: 28px 20px;
     pointer-events: auto;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: stretch;
     gap: 10px;
-    z-index: 20;
-    transition: opacity 0.5s ease;
+    overflow-y: auto;
+    z-index: 30;
+    background: linear-gradient(90deg, rgba(5, 13, 26, 0.84), rgba(5, 13, 26, 0.97));
+    border-left: 1px solid rgba(212, 175, 55, 0.2);
 }
 
 .btn-group {
     display: flex;
+    flex-direction: column;
     gap: 10px;
 }
 
@@ -116,7 +125,9 @@ h1 {
     align-items: center;
     justify-content: center;
     backdrop-filter: blur(5px);
-    min-width: 120px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .upload-btn:hover,
@@ -131,17 +142,22 @@ h1 {
     font-size: 9px;
     letter-spacing: 1px;
     text-transform: uppercase;
-    text-align: right;
+    text-align: left;
     line-height: 1.6;
 }
 
 .camera-note {
-    max-width: 220px;
+    max-width: 100%;
     margin: 0;
     color: rgba(252, 238, 167, 0.75);
     font-size: 10px;
     line-height: 1.5;
-    text-align: right;
+    text-align: left;
+}
+
+#controls-toggle {
+    display: none;
+    pointer-events: auto;
 }
 
 input[type='file'] {
@@ -155,17 +171,17 @@ input[type='file'] {
 
 /* ============ 摄像头预览 ============ */
 #webcam-wrapper {
-    position: absolute;
-    bottom: 30px;
-    left: 30px;
-    width: 280px;
-    height: 210px;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    margin-top: auto;
     border: 1px solid rgba(212, 175, 55, 0.5);
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
     border-radius: 4px;
     overflow: hidden;
     pointer-events: none;
-    z-index: 50;
+    z-index: 1;
     background: #000;
     transition: opacity 0.5s ease;
 }
@@ -240,24 +256,41 @@ input[type='file'] {
 
 /* ============ 小屏适配 ============ */
 @media (max-width: 720px) {
-    .controls-wrapper {
-        top: auto;
-        bottom: 20px;
-        right: 20px;
-        left: 20px;
-        align-items: stretch;
+    #canvas-container,
+    #ui-layer {
+        right: 0;
     }
 
-    .btn-group { justify-content: stretch; }
-    .upload-btn { flex: 1; }
-    .hint-text { text-align: center; }
+    #controls-toggle {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: flex;
+        width: auto;
+        min-width: 0;
+        padding: 10px 14px;
+        z-index: 40;
+    }
 
-    #webcam-wrapper {
-        width: 140px;
-        height: 105px;
-        bottom: auto;
-        top: 20px;
-        left: 20px;
+    .controls-wrapper {
+        width: min(88vw, 300px);
+        padding: 64px 18px 20px;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+    }
+
+    .controls-open .controls-wrapper {
+        transform: translateX(0);
+    }
+
+    .controls-open #canvas-container,
+    .controls-open #ui-layer {
+        right: min(88vw, 300px);
+    }
+
+    .controls-open #ui-layer h1 {
+        font-size: clamp(20px, 5vw, 34px);
+        letter-spacing: 3px;
     }
 }
 
