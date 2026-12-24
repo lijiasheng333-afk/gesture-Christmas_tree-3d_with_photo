@@ -1,8 +1,4 @@
 /* ============ 基础 ============ */
-:root {
-    --controls-width: 264px;
-}
-
 body {
     margin: 0;
     overflow: hidden;
@@ -13,7 +9,7 @@ body {
 
 #canvas-container {
     position: absolute;
-    inset: 0 var(--controls-width) 0 0;
+    inset: 0;
     z-index: 1;
 }
 
@@ -60,7 +56,7 @@ body {
 /* ============ UI 层 ============ */
 #ui-layer {
     position: absolute;
-    inset: 0 var(--controls-width) 0 0;
+    inset: 0;
     z-index: 10;
     pointer-events: none;
     display: flex;
@@ -89,45 +85,43 @@ h1 {
 
 /* ============ 控制按钮 ============ */
 .controls-wrapper {
-    position: fixed;
-    inset: 0 0 0 auto;
-    width: var(--controls-width);
-    box-sizing: border-box;
-    padding: 28px 20px;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: min(250px, calc(100vw - 28px));
     pointer-events: auto;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    overflow-y: auto;
-    z-index: 30;
-    background: linear-gradient(90deg, rgba(5, 13, 26, 0.84), rgba(5, 13, 26, 0.97));
-    border-left: 1px solid rgba(212, 175, 55, 0.2);
+    align-items: flex-end;
+    gap: 5px;
+    z-index: 20;
+    transition: opacity 0.5s ease;
 }
 
 .btn-group {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    justify-content: flex-end;
+    gap: 5px;
 }
 
 .upload-btn {
     background: rgba(20, 20, 20, 0.6);
     border: 1px solid rgba(212, 175, 55, 0.4);
     color: #d4af37;
-    padding: 10px 20px;
+    padding: 6px 8px;
     cursor: pointer;
     text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 10px;
+    letter-spacing: 0.5px;
+    font-size: 9px;
     transition: all 0.4s;
     display: flex;
     align-items: center;
     justify-content: center;
     backdrop-filter: blur(5px);
-    width: 100%;
+    width: auto;
     min-width: 0;
     box-sizing: border-box;
+    white-space: nowrap;
 }
 
 .upload-btn:hover,
@@ -142,22 +136,17 @@ h1 {
     font-size: 9px;
     letter-spacing: 1px;
     text-transform: uppercase;
-    text-align: left;
+    text-align: right;
     line-height: 1.6;
 }
 
 .camera-note {
-    max-width: 100%;
+    max-width: 220px;
     margin: 0;
     color: rgba(252, 238, 167, 0.75);
     font-size: 10px;
     line-height: 1.5;
-    text-align: left;
-}
-
-#controls-toggle {
-    display: none;
-    pointer-events: auto;
+    text-align: right;
 }
 
 input[type='file'] {
@@ -171,17 +160,17 @@ input[type='file'] {
 
 /* ============ 摄像头预览 ============ */
 #webcam-wrapper {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    height: auto;
-    margin-top: auto;
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    width: 160px;
+    height: 120px;
     border: 1px solid rgba(212, 175, 55, 0.5);
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
     border-radius: 4px;
     overflow: hidden;
     pointer-events: none;
-    z-index: 1;
+    z-index: 50;
     background: #000;
     transition: opacity 0.5s ease;
 }
@@ -256,41 +245,22 @@ input[type='file'] {
 
 /* ============ 小屏适配 ============ */
 @media (max-width: 720px) {
-    #canvas-container,
-    #ui-layer {
-        right: 0;
-    }
-
-    #controls-toggle {
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        display: flex;
-        width: auto;
-        min-width: 0;
-        padding: 10px 14px;
-        z-index: 40;
-    }
-
     .controls-wrapper {
-        width: min(88vw, 300px);
-        padding: 64px 18px 20px;
-        transform: translateX(100%);
-        transition: transform 0.3s ease;
+        top: 10px;
+        right: 10px;
+        width: min(205px, calc(100vw - 20px));
+        gap: 4px;
     }
 
-    .controls-open .controls-wrapper {
-        transform: translateX(0);
-    }
+    .btn-group { gap: 4px; }
+    .upload-btn { padding: 5px 6px; font-size: 8px; letter-spacing: 0.2px; }
+    .hint-text, .camera-note { font-size: 8px; }
 
-    .controls-open #canvas-container,
-    .controls-open #ui-layer {
-        right: min(88vw, 300px);
-    }
-
-    .controls-open #ui-layer h1 {
-        font-size: clamp(20px, 5vw, 34px);
-        letter-spacing: 3px;
+    #webcam-wrapper {
+        width: 112px;
+        height: 84px;
+        bottom: 10px;
+        left: 10px;
     }
 }
 

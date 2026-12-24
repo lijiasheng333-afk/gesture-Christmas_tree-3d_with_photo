@@ -43,9 +43,6 @@
 
     <div id="ui-layer">
         <h1>Merry Christmas</h1>
-        <button class="upload-btn" id="controls-toggle" type="button" aria-expanded="false" aria-controls="controls-panel">
-            控制
-        </button>
 
         <div class="controls-wrapper" id="controls-panel">
             <div class="btn-group">
@@ -69,11 +66,6 @@
                 H 隐藏界面 · T 聚成树 · S 散开 · D 调试
             </p>
             <p class="camera-note">微信内无法授权时，点右上角「···」→「在浏览器打开」</p>
-            <div id="webcam-wrapper">
-                <video id="webcam" autoplay playsinline muted></video>
-                <div id="debug-info">—</div>
-                <div id="status-info">Initializing…</div>
-            </div>
         </div>
     </div>
 
@@ -103,6 +95,12 @@
             </p>
             <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
         </div>
+    </div>
+
+    <div id="webcam-wrapper">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="debug-info">—</div>
+        <div id="status-info">Initializing…</div>
     </div>
 
     <script type="module" src="js/main.js"></script>

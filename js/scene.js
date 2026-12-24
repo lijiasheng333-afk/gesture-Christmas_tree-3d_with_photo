@@ -25,17 +25,16 @@ export const clock = new THREE.Clock();
 
 export function initScene() {
     const container = document.getElementById('canvas-container');
-    const { width, height } = container.getBoundingClientRect();
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(CONFIG.colors.bg);
     scene.fog = new THREE.FogExp2(CONFIG.colors.fog, 0.015);
 
-    camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 1000);
+    camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.set(0, 2, CONFIG.camera.z);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setSize(width, height);
+    renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, CONFIG.render.pixelRatio));
     renderer.toneMapping = THREE.ReinhardToneMapping;
     renderer.toneMappingExposure = 2.2;
@@ -47,12 +46,9 @@ export function initScene() {
     setupEnvironment();
     setupLights();
     setupControls();
-    setupPostProcessing(width, height);
+    setupPostProcessing();
 
     window.addEventListener('resize', onResize);
-    if ('ResizeObserver' in window) {
-        new ResizeObserver(onResize).observe(container);
-    }
 }
 
 function setupEnvironment() {
@@ -104,12 +100,12 @@ function setupControls() {
     controls.update();
 }
 
-function setupPostProcessing(width, height) {
+function setupPostProcessing() {
     // Bloom 在所有档位都保留：这套「香槟金辉光」是项目的整个视觉基调，
     // 关掉之后画面会立刻发灰发平。它的开销主要跟分辨率走，
     // 所以低配档是靠降 pixelRatio 和粒子数来省，而不是砍掉辉光。
     const bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(width, height),
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
         1.5, 0.4, 0.85
     );
     bloomPass.threshold = 0.65;
@@ -122,12 +118,8 @@ function setupPostProcessing(width, height) {
 }
 
 function onResize() {
-    const container = document.getElementById('canvas-container');
-    const { width, height } = container.getBoundingClientRect();
-    if (!width || !height) return;
-
-    camera.aspect = width / height;
+    camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
-    composer.setSize(width, height);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    composer.setSize(window.innerWidth, window.innerHeight);
 }

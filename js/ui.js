@@ -15,13 +15,6 @@ export function initUI(startCamera) {
     debugEl = document.getElementById('debug-info');
     onboardingEl = document.getElementById('onboarding');
 
-    const controlsToggle = document.getElementById('controls-toggle');
-    controlsToggle.addEventListener('click', () => {
-        const isOpen = document.body.classList.toggle('controls-open');
-        controlsToggle.setAttribute('aria-expanded', String(isOpen));
-        controlsToggle.textContent = isOpen ? '关闭' : '控制';
-    });
-
     document.getElementById('file-input').addEventListener('change', handleImageUpload);
     document.getElementById('folder-input').addEventListener('change', handleImageUpload);
     document.getElementById('save-btn').addEventListener('click', onSave);
