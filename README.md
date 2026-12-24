@@ -71,14 +71,17 @@
 **1. 页面上传（最简单）**
 点右上角 `Select Files` 选图片，或者 `Select Folder` 一次性选一整个文件夹。
 
-**2. 放进 `images/` 自动加载**
-把照片丢进 `images/`，再建一个 `images/manifest.json` 列出文件名：
+**2. 预设图片**
+`images/manifest.json` 可列出 `images/` 内的文件名或 Unsplash 图片链接。当前相册使用 Unsplash 的圣诞主题图片，需联网加载；图片来源遵循 [Unsplash License](https://unsplash.com/license)：
 
 ```json
-["photo-01.jpg", "photo-02.jpg", "photo-03.png"]
+[
+  "https://images.unsplash.com/photo-1512389098783-66b81f86e199?w=800&q=80",
+  "https://images.unsplash.com/photo-1543589077-47d81606c1bf?w=800&q=80"
+]
 ```
 
-可以直接复制 `images/manifest.example.json` 改。没有这个文件也没关系，会自动回退到示例图。
+也可以复制 `images/manifest.example.json` 修改。没有这个文件会自动回退到示例图。
 
 > `images/` 里的内容已经写进 `.gitignore`，你的私人照片不会被误提交上去。
 

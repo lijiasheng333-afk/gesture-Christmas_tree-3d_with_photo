@@ -46,7 +46,12 @@ export async function loadInitialPhotos() {
     const local = await readManifest();
 
     if (local.length) {
-        await Promise.all(local.map((name) => loadPhoto(`./images/${name}`)));
+        await Promise.all(local.map((name) => {
+            const url = /^https:\/\/images\.unsplash\.com\//.test(name)
+                ? name
+                : `./images/${name}`;
+            return loadPhoto(url);
+        }));
     } else {
         await Promise.all(CONFIG.preload.fallbackImages.map((url) => loadPhoto(url)));
     }

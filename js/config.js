@@ -47,7 +47,7 @@ export const CONFIG = {
 
     preload: {
         /**
-         * 把照片放进 ./images/，再建一个 images/manifest.json 列出文件名即可自动加载。
+         * 把照片放进 ./images/，或在 images/manifest.json 中列出 Unsplash 图片 URL。
          * 参考 images/manifest.example.json。没有这个文件就静默跳过 —— 不会产生 404 刷屏。
          */
         manifest: './images/manifest.json',
