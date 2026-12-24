@@ -12,7 +12,7 @@ let statusEl = null;
 let debugEl = null;
 let onboardingEl = null;
 
-export function initUI() {
+export function initUI(startCamera) {
     statusEl = document.getElementById('status-info');
     debugEl = document.getElementById('debug-info');
     onboardingEl = document.getElementById('onboarding');
@@ -22,6 +22,15 @@ export function initUI() {
     document.getElementById('save-btn').addEventListener('click', onSave);
     document.getElementById('help-btn').addEventListener('click', () => toggleOnboarding(true));
     document.getElementById('onboarding-close').addEventListener('click', () => toggleOnboarding(false));
+    document.getElementById('webcam-start').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        button.textContent = '正在开启…';
+
+        const ok = await startCamera();
+        button.textContent = ok ? '摄像头已开启' : '重试开启摄像头';
+        button.disabled = ok;
+    });
 
     window.addEventListener('keydown', onKeyDown);
 

@@ -41,7 +41,7 @@ Not a static web greeting card, but a living tree made of **thousands of particl
 
 ### 🖐️ Gestures
 
-Allow camera access, then:
+Tap **Enable Camera** and allow camera access. If it does not work inside WeChat, use the top-right **··· → Open in Browser**, then allow camera access in Safari or Chrome. The site uses HTTPS, but camera support inside WeChat depends on its version, the device OS, and permission settings.
 
 | Gesture | Effect |
 | --- | --- |

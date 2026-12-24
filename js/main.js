@@ -27,7 +27,7 @@ function boot() {
     createDust();
     createSnow();
     initPhotos();
-    initUI();
+    initUI(() => initGestures());
 
     // 关键：先让画面动起来再做别的。
     // 旧版本要 await 完 MediaPipe 才调 animate()，模型下载失败就是一片永久黑屏。
@@ -38,11 +38,7 @@ function boot() {
 
     if (isDemoMode()) return;
 
-    setStatus('正在加载手势模型…');
-    initGestures().then((ok) => {
-        if (ok) return;
-        console.info('[tree] 手势不可用，可用鼠标拖拽旋转、滚轮缩放，T / S 切换形态');
-    });
+    setStatus('点击“开启摄像头”启用手势控制');
 }
 
 /** 随机挑一张照片作为 FOCUS 目标。 */

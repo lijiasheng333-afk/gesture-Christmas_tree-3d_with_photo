@@ -31,6 +31,34 @@ let consecutiveErrors = 0;
 /** @returns {Promise<boolean>} 手势是否成功启用 */
 export async function initGestures() {
     video = document.getElementById('webcam');
+    video.style.display = 'block';
+
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        disableWebcamUI(getBrowserSupportMessage());
+        return false;
+    }
+
+    let stream;
+    try {
+        // Call getUserMedia before the first await so mobile browsers can associate
+        // the permission request with the user's tap.
+        const request = navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: { ideal: 'user' },
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 30 },
+            },
+        });
+        stream = await request;
+        video.srcObject = stream;
+        await video.play();
+    } catch (err) {
+        stream?.getTracks().forEach((track) => track.stop());
+        console.warn('[tree] 摄像头不可用', err);
+        disableWebcamUI(getCameraErrorMessage(err));
+        return false;
+    }
 
     try {
         const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
@@ -40,34 +68,40 @@ export async function initGestures() {
             numHands: 1,
         });
     } catch (err) {
+        stream.getTracks().forEach((track) => track.stop());
+        video.srcObject = null;
         console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
-        disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
+        disableWebcamUI('手势模型加载失败 · 请检查网络后重试');
         return false;
     }
 
-    if (!navigator.mediaDevices?.getUserMedia) {
-        disableWebcamUI('此浏览器不支持摄像头 · 鼠标仍可操作');
-        return false;
-    }
+    setStatus('摄像头已开启，伸手试试');
+    predictWebcam();
+    return true;
+}
 
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
-        });
-        video.srcObject = stream;
-        video.addEventListener('loadeddata', predictWebcam, { once: true });
-        setStatus('摄像头已开启，伸手试试');
-        return true;
-    } catch (err) {
-        console.warn('[tree] 摄像头不可用', err);
-        disableWebcamUI('摄像头不可用 · 鼠标仍可操作');
-        return false;
+function getBrowserSupportMessage() {
+    const inWeChat = /MicroMessenger/i.test(navigator.userAgent);
+    if (inWeChat) return '微信内无法调用摄像头？点右上角 ···，选择在浏览器打开';
+    if (!window.isSecureContext) return '摄像头需要 HTTPS，请使用安全网址打开';
+    return '此浏览器不支持摄像头，请用最新版 Safari 或 Chrome';
+}
+
+function getCameraErrorMessage(err) {
+    if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
+        return '摄像头权限未开启 · 请在浏览器设置中允许访问';
     }
+    if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+        return '未找到摄像头 · 鼠标仍可操作';
+    }
+    if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
+        return '摄像头正被其他应用占用 · 请关闭后重试';
+    }
+    return '无法开启摄像头 · 微信里请点右上角在浏览器打开';
 }
 
 function disableWebcamUI(message) {
-    const wrapper = document.getElementById('webcam-wrapper');
-    if (wrapper) wrapper.style.display = 'none';
+    if (video) video.style.display = 'none';
     setStatus(message);
 }
 
