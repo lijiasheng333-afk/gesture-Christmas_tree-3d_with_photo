@@ -6,8 +6,6 @@ import { handleImageUpload } from './photos.js';
 import { saveImage } from './capture.js';
 import { isDemoMode } from './demo.js';
 
-const SEEN_KEY = 'grand-luxury-tree:onboarded';
-
 let statusEl = null;
 let debugEl = null;
 let onboardingEl = null;
@@ -41,30 +39,14 @@ export function initUI(startCamera) {
 
     window.addEventListener('keydown', onKeyDown);
 
-    if (!isDemoMode() && !hasSeenOnboarding()) toggleOnboarding(true);
+    if (!isDemoMode()) toggleOnboarding(true);
 }
 
-/* ---------- 首次引导 ---------- */
-
-function hasSeenOnboarding() {
-    // 隐私模式下 localStorage 会直接抛异常，读不到就当没看过，无伤大雅
-    try {
-        return localStorage.getItem(SEEN_KEY) === '1';
-    } catch {
-        return false;
-    }
-}
+/* ---------- 手势引导 ---------- */
 
 function toggleOnboarding(show) {
     if (!onboardingEl) return;
     onboardingEl.hidden = !show;
-
-    if (show) return;
-    try {
-        localStorage.setItem(SEEN_KEY, '1');
-    } catch {
-        // 存不下就算了，下次再弹一遍也不是什么大问题
-    }
 }
 
 /* ---------- 保存图片 ---------- */
