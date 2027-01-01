@@ -32,6 +32,7 @@ const musicToggle = document.getElementById('music-toggle');
 const musicLabel = document.getElementById('music-label');
 
 let activeName = '';
+let musicShouldPlay = false;
 music.volume = 0.55;
 
 form.addEventListener('submit', (event) => {
@@ -50,12 +51,21 @@ musicToggle.addEventListener('click', () => {
     if (music.paused) {
         void playMusic();
     } else {
+        musicShouldPlay = false;
         music.pause();
     }
 });
 
 music.addEventListener('play', updateMusicButton);
 music.addEventListener('pause', updateMusicButton);
+music.addEventListener('error', () => {
+    musicLabel.textContent = '重试播放音乐';
+    shareStatus.textContent = '音乐暂时无法载入，检查网络后点音符重试。';
+});
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && musicShouldPlay && music.paused) void playMusic();
+    if (!document.hidden && fireworksActive && !reduceMotion) requestAnimationFrame(animateFireworks);
+});
 
 shareButton.addEventListener('click', async () => {
     const shareUrl = new URL(window.location.href);
@@ -87,13 +97,6 @@ shareButton.addEventListener('click', async () => {
     }
 });
 
-const params = new URLSearchParams(window.location.search);
-const sharedName = (params.get('name') || '').trim().slice(0, 16);
-if (sharedName) {
-    nameInput.value = sharedName;
-    revealBlessing(sharedName);
-}
-
 function revealBlessing(name) {
     activeName = name;
     const seed = hashName(name);
@@ -123,13 +126,18 @@ const canvas = document.getElementById('fireworks');
 const context = canvas.getContext('2d');
 const rockets = [];
 const sparks = [];
+const flares = [];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const colors = [45, 340, 12, 190, 275, 325, 55];
-const maxSparks = 900;
+const isMobile = window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
+const colors = [0, 18, 38, 52, 92, 130, 165, 190, 215, 245, 278, 310, 335];
+const maxSparks = isMobile ? 760 : 2200;
+const burstSize = isMobile ? 120 : 190;
+const frameInterval = isMobile ? 1000 / 30 : 1000 / 50;
 let fireworksActive = false;
+let lastFrameTime = 0;
 
 function resizeCanvas() {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
     canvas.width = Math.round(window.innerWidth * ratio);
     canvas.height = Math.round(window.innerHeight * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -163,14 +171,16 @@ function scheduleFireworks() {
     window.setTimeout(() => {
         if (!fireworksActive) return;
         launchRocket();
-        if (Math.random() > 0.7) window.setTimeout(launchRocket, 180);
+        if (Math.random() > (isMobile ? 0.58 : 0.42)) {
+            window.setTimeout(launchRocket, 110 + Math.random() * 110);
+        }
         scheduleFireworks();
-    }, 560 + Math.random() * 520);
+    }, isMobile ? 320 + Math.random() * 160 : 240 + Math.random() * 210);
 }
 
 function launchRocket() {
-    const x = window.innerWidth * (0.12 + Math.random() * 0.76);
-    const targetY = window.innerHeight * (0.12 + Math.random() * 0.43);
+    const x = window.innerWidth * (0.07 + Math.random() * 0.86);
+    const targetY = window.innerHeight * (0.1 + Math.random() * 0.48);
     const color = colors[Math.floor(Math.random() * colors.length)];
 
     rockets.push({
@@ -180,21 +190,31 @@ function launchRocket() {
         previousY: window.innerHeight + 8,
         targetY,
         velocityX: (Math.random() - 0.5) * 1.4,
-        velocityY: -(6.5 + Math.random() * 2.5),
+        velocityY: -(isMobile ? 8 + Math.random() * 2.5 : 7 + Math.random() * 3.2),
         color,
     });
 }
 
-function explode(x, y, color, count = 115, ring = Math.random() > 0.72) {
-    if (sparks.length > maxSparks) sparks.splice(0, sparks.length - maxSparks);
+function explode(x, y, color, count = burstSize, ring = Math.random() > 0.76) {
+    const excess = sparks.length + count - maxSparks;
+    if (excess > 0) sparks.splice(0, excess);
+    if (flares.length > (isMobile ? 5 : 10)) flares.shift();
+    flares.push({
+        x,
+        y,
+        color,
+        life: 28,
+        maxLife: 28,
+        maxRadius: isMobile ? 48 : 76,
+    });
 
     const offset = Math.random() * Math.PI * 2;
     for (let index = 0; index < count; index += 1) {
         const angle = offset + (Math.PI * 2 * index) / count;
-        const speed = ring ? 3.2 + Math.random() * 0.7 : 1 + Math.random() ** 0.48 * 5.2;
-        const hue = Math.random() > 0.82
-            ? colors[Math.floor(Math.random() * colors.length)]
-            : color;
+        const speed = ring ? 3.4 + Math.random() * 1.1 : 0.7 + Math.random() ** 0.42 * 6.4;
+        const hue = Math.random() > 0.36
+            ? color
+            : colors[Math.floor(Math.random() * colors.length)];
         const velocityX = Math.cos(angle) * speed;
         const velocityY = Math.sin(angle) * speed;
 
@@ -205,19 +225,31 @@ function explode(x, y, color, count = 115, ring = Math.random() > 0.72) {
             previousY: y,
             velocityX,
             velocityY,
-            drag: 0.982 + Math.random() * 0.011,
-            gravity: 0.035 + Math.random() * 0.025,
-            life: 48 + Math.random() * 48,
-            maxLife: 96,
-            radius: 0.8 + Math.random() * 1.8,
+            drag: 0.984 + Math.random() * 0.011,
+            gravity: 0.025 + Math.random() * 0.025,
+            life: (isMobile ? 55 : 75) + Math.random() * (isMobile ? 40 : 60),
+            radius: 0.8 + Math.random() * (isMobile ? 1.6 : 2.2),
             hue,
+            twinkle: Math.random() > 0.64,
         });
+    }
+
+    if (!isMobile && Math.random() > 0.68 && sparks.length < maxSparks - 40) {
+        window.setTimeout(() => explode(
+            x + (Math.random() - 0.5) * 70,
+            y + (Math.random() - 0.5) * 55,
+            colors[Math.floor(Math.random() * colors.length)],
+            42,
+            true,
+        ), 100 + Math.random() * 140);
     }
 }
 
-function animateFireworks() {
+function animateFireworks(timestamp = 0) {
     if (!fireworksActive) return;
     requestAnimationFrame(animateFireworks);
+    if (document.hidden || timestamp - lastFrameTime < frameInterval) return;
+    lastFrameTime = timestamp;
     drawSparks();
     drawRockets();
 }
@@ -239,7 +271,7 @@ function drawRockets() {
         context.lineTo(rocket.x, rocket.y);
         context.strokeStyle = `hsla(${rocket.color}, 100%, 78%, 0.95)`;
         context.lineWidth = 2.4;
-        context.shadowBlur = 18;
+        context.shadowBlur = isMobile ? 7 : 16;
         context.shadowColor = `hsl(${rocket.color}, 100%, 70%)`;
         context.stroke();
 
@@ -253,9 +285,27 @@ function drawRockets() {
 }
 
 function drawSparks() {
-    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
     context.save();
     context.lineCap = 'round';
+    context.globalCompositeOperation = 'destination-out';
+    context.fillStyle = `rgba(0, 0, 0, ${isMobile ? 0.36 : 0.25})`;
+    context.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    context.globalCompositeOperation = 'lighter';
+
+    for (let index = flares.length - 1; index >= 0; index -= 1) {
+        const flare = flares[index];
+        flare.life -= 1;
+        const progress = 1 - flare.life / flare.maxLife;
+        const radius = Math.max(2, flare.maxRadius * progress);
+        const alpha = Math.min(0.42, (flare.life / flare.maxLife) * 0.52);
+        const glow = context.createRadialGradient(flare.x, flare.y, 0, flare.x, flare.y, radius);
+        glow.addColorStop(0, `hsla(${flare.color}, 100%, 78%, ${alpha})`);
+        glow.addColorStop(0.32, `hsla(${flare.color}, 100%, 62%, ${alpha * 0.42})`);
+        glow.addColorStop(1, `hsla(${flare.color}, 100%, 50%, 0)`);
+        context.fillStyle = glow;
+        context.fillRect(flare.x - radius, flare.y - radius, radius * 2, radius * 2);
+        if (flare.life <= 0) flares.splice(index, 1);
+    }
 
     for (let index = sparks.length - 1; index >= 0; index -= 1) {
         const spark = sparks[index];
@@ -267,14 +317,14 @@ function drawSparks() {
         spark.velocityY = spark.velocityY * spark.drag + spark.gravity;
         spark.life -= 1;
 
-        const alpha = Math.min(1, spark.life / 18);
+        const alpha = Math.min(1, spark.life / 20) * (spark.twinkle && Math.random() > 0.8 ? 0.34 : 1);
         context.beginPath();
         context.moveTo(spark.previousX, spark.previousY);
         context.lineTo(spark.x, spark.y);
         context.strokeStyle = `hsla(${spark.hue}, 100%, 72%, ${alpha})`;
         context.lineWidth = spark.radius;
-        context.shadowBlur = spark.radius * 8;
-        context.shadowColor = `hsl(${spark.hue}, 100%, 68%)`;
+        context.shadowBlur = isMobile ? 0 : spark.radius * 4;
+        if (!isMobile) context.shadowColor = `hsl(${spark.hue}, 100%, 68%)`;
         context.stroke();
 
         if (spark.life <= 0) sparks.splice(index, 1);
@@ -284,13 +334,15 @@ function drawSparks() {
 }
 
 async function playMusic() {
+    musicShouldPlay = true;
     try {
         await music.play();
         shareStatus.textContent = '';
     } catch (error) {
         console.error('[new-year] 背景音乐播放失败', error);
+        musicShouldPlay = false;
         musicLabel.textContent = '点我播放音乐';
-        shareStatus.textContent = '浏览器未允许自动播放，请点右上角音符播放音乐。';
+        shareStatus.textContent = '浏览器暂未允许播放，请点右上角音符重试。';
     }
 }
 
@@ -299,4 +351,11 @@ function updateMusicButton() {
     musicToggle.setAttribute('aria-pressed', String(playing));
     musicToggle.setAttribute('aria-label', playing ? '暂停新年音乐' : '开启新年音乐');
     musicLabel.textContent = playing ? '音乐播放中 · 点击暂停' : '开启新年音乐';
+}
+
+const params = new URLSearchParams(window.location.search);
+const sharedName = (params.get('name') || '').trim().slice(0, 16);
+if (sharedName) {
+    nameInput.value = sharedName;
+    revealBlessing(sharedName);
 }

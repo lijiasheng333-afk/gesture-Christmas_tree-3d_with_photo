@@ -19,8 +19,8 @@
 <body>
 
     <canvas id="fireworks" aria-hidden="true"></canvas>
-    <audio id="new-year-music" loop preload="none">
-        <source src="assets/new-year-music.flac" type="audio/flac">
+    <audio id="new-year-music" loop preload="auto" playsinline>
+        <source src="assets/new-year-music.mp3" type="audio/mpeg">
     </audio>
     <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" aria-label="开启新年音乐">
         <span aria-hidden="true">♫</span>
@@ -36,7 +36,7 @@
 
             <form id="fortune-form">
                 <label class="sr-only" for="name-input">你的名字或昵称</label>
-                <input id="name-input" name="name" type="text" maxlength="16" autocomplete="nickname" placeholder="收信人姓名（例如：李家圣）" required>
+                <input id="name-input" name="name" type="text" maxlength="16" autocomplete="nickname" placeholder="输入收信人姓名" required>
                 <button class="draw-button" type="submit"><span aria-hidden="true">✉</span> 开启我的新年信</button>
             </form>
 
