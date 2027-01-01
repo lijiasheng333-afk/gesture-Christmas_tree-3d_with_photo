@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2027 好运盲盒 · 新年开好运</title>
-    <meta name="description" content="抽一支专属 2027 好运签，让新年烟花替你开个好头。">
+    <title>2027 新年第一封信 · 李家圣的祝福</title>
+    <meta name="description" content="写下名字，收一封李家圣写给你的 2027 专属新年祝福。">
     <meta name="theme-color" content="#190b19">
 
     <!-- 分享到社交平台时的预览卡片 -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="2027 好运盲盒 · 新年开好运">
-    <meta property="og:description" content="抽一支专属 2027 好运签，让新年烟花替你开个好头。">
+    <meta property="og:title" content="2027 新年第一封信 · 李家圣的祝福">
+    <meta property="og:description" content="每个名字，都有一份专属的新年祝福。">
     <meta property="og:url" content="https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/">
     <meta name="twitter:card" content="summary">
 
@@ -23,26 +23,31 @@
     <main class="new-year-page">
         <div class="new-year-topline"><span>✦</span> NEW YEAR · 2027 <span>✦</span></div>
         <section class="fortune-panel" aria-labelledby="page-title">
-            <p class="eyebrow">新年好运派送中</p>
-            <h1 id="page-title">把好运<br><span>抽进新一年</span></h1>
-            <p class="intro">输入你的名字，拆开专属好运盲盒。<br>新的一年，先祝你开心，再祝你暴富。</p>
+            <p class="eyebrow">A PERSONAL NEW YEAR LETTER</p>
+            <h1 id="page-title">新年第一封信<br><span>只写给你</span></h1>
+            <p class="intro">写下名字，收一封李家圣寄来的新年信。<br>不是群发祝福，是认真为你落款。</p>
 
             <form id="fortune-form">
                 <label class="sr-only" for="name-input">你的名字或昵称</label>
-                <input id="name-input" name="name" type="text" maxlength="16" autocomplete="nickname" placeholder="输入名字 / 昵称（可不填）">
-                <button class="draw-button" type="submit"><span aria-hidden="true">✷</span> 抽取我的 2027 好运签</button>
+                <input id="name-input" name="name" type="text" maxlength="16" autocomplete="nickname" placeholder="收信人姓名（例如：李家圣）" required>
+                <button class="draw-button" type="submit"><span aria-hidden="true">✉</span> 开启我的新年信</button>
             </form>
 
-            <article id="fortune-card" class="fortune-card" aria-live="polite" hidden>
-                <div class="card-sparkle" aria-hidden="true">✦</div>
+            <article id="fortune-card" class="fortune-card" aria-live="polite" aria-label="写给你的新年祝福信" hidden>
+                <p class="letter-edition">2027 · 私人祝福函</p>
                 <p id="fortune-greeting" class="fortune-greeting"></p>
                 <p id="fortune-message" class="fortune-message"></p>
                 <p id="fortune-category" class="fortune-category"></p>
-                <button id="share-button" class="share-button" type="button">把好运分享给朋友 ↗</button>
+                <p id="fortune-mantra" class="fortune-mantra"></p>
+                <div class="fortune-signature">
+                    <span>李家圣 <small>新年敬上</small></span>
+                    <span class="signature-seal" aria-label="李家圣印">家圣</span>
+                </div>
+                <button id="share-button" class="share-button" type="button">把这封信送给 TA ↗</button>
             </article>
             <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
         </section>
-        <p class="footer-note">好运已发货 · 请保持开心签收 <span aria-hidden="true">♥</span></p>
+        <p class="footer-note">给你的祝福，由李家圣亲笔寄出 <span aria-hidden="true">♥</span></p>
     </main>
 
     <script type="module" src="js/new-year.js"></script>

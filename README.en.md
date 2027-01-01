@@ -1,12 +1,12 @@
 <div align="center">
 
-# ✨ 2027 Fortune Blind Box
+# ✨ 2027 New Year Letter
 
-**Draw a New Year fortune, then share your lucky note with friends.**
+**A personal New Year letter from Lijiasheng, with a different blessing for every name.**
 
-[**▶ Play the 2027 Fortune Blind Box**](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/) · [中文](README.md)
+[**▶ Read your 2027 New Year Letter**](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/) · [中文](README.md)
 
-Enter a name to draw a fortune, then share a link that opens the same lucky note. This is a standalone static page with no external libraries, camera access, or build step.
+Enter a name to create a personal 2027 blessing letter, then share the link. This is a standalone static page with no external libraries, camera access, or build step.
 
 ---
 
