@@ -64,7 +64,23 @@ music.addEventListener('error', () => {
 });
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden && musicShouldPlay && music.paused) void playMusic();
-    if (!document.hidden && fireworksActive && !reduceMotion) requestAnimationFrame(animateFireworks);
+    if (document.hidden) {
+        if (fireworkTimer !== null) {
+            window.clearTimeout(fireworkTimer);
+            fireworkTimer = null;
+        }
+        if (animationFrameId !== null) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+        }
+        lastFrameTime = 0;
+        return;
+    }
+
+    if (fireworksActive && !reduceMotion) {
+        scheduleFireworks();
+        requestFireworksFrame();
+    }
 });
 
 shareButton.addEventListener('click', async () => {
@@ -128,19 +144,27 @@ const rockets = [];
 const sparks = [];
 const flares = [];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isMobile = window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
+let isMobile = window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
 const colors = [0, 18, 38, 52, 92, 130, 165, 190, 215, 245, 278, 310, 335];
-const maxSparks = isMobile ? 760 : 2200;
-const burstSize = isMobile ? 120 : 190;
-const frameInterval = isMobile ? 1000 / 30 : 1000 / 50;
+let maxSparks = isMobile ? 760 : 2200;
+let burstSize = isMobile ? 120 : 190;
 let fireworksActive = false;
+let animationFrameId = null;
+let fireworkTimer = null;
 let lastFrameTime = 0;
 
 function resizeCanvas() {
-    const ratio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
+    isMobile = window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
+    maxSparks = isMobile ? 760 : 2200;
+    burstSize = isMobile ? 120 : 190;
+
+    const requestedRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
+    const pixelLimitRatio = Math.sqrt(8_000_000 / (window.innerWidth * window.innerHeight));
+    const ratio = Math.min(requestedRatio, pixelLimitRatio);
     canvas.width = Math.round(window.innerWidth * ratio);
     canvas.height = Math.round(window.innerHeight * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (sparks.length > maxSparks) sparks.splice(0, sparks.length - maxSparks);
 }
 
 window.addEventListener('resize', resizeCanvas);
@@ -149,7 +173,7 @@ resizeCanvas();
 function startFireworks() {
     if (reduceMotion) {
         explode(window.innerWidth / 2, window.innerHeight * 0.35, colors[0], 24, true);
-        drawSparks();
+        drawSparks(1);
         window.setTimeout(() => context.clearRect(0, 0, window.innerWidth, window.innerHeight), 900);
         return;
     }
@@ -163,13 +187,14 @@ function startFireworks() {
     launchRocket();
     window.setTimeout(launchRocket, 240);
     scheduleFireworks();
-    requestAnimationFrame(animateFireworks);
+    requestFireworksFrame();
 }
 
 function scheduleFireworks() {
-    if (!fireworksActive) return;
-    window.setTimeout(() => {
-        if (!fireworksActive) return;
+    if (!fireworksActive || document.hidden || fireworkTimer !== null) return;
+    fireworkTimer = window.setTimeout(() => {
+        fireworkTimer = null;
+        if (!fireworksActive || document.hidden) return;
         launchRocket();
         if (Math.random() > (isMobile ? 0.58 : 0.42)) {
             window.setTimeout(launchRocket, 110 + Math.random() * 110);
@@ -245,16 +270,25 @@ function explode(x, y, color, count = burstSize, ring = Math.random() > 0.76) {
     }
 }
 
-function animateFireworks(timestamp = 0) {
-    if (!fireworksActive) return;
-    requestAnimationFrame(animateFireworks);
-    if (document.hidden || timestamp - lastFrameTime < frameInterval) return;
-    lastFrameTime = timestamp;
-    drawSparks();
-    drawRockets();
+function requestFireworksFrame() {
+    if (!fireworksActive || document.hidden || animationFrameId !== null) return;
+    animationFrameId = requestAnimationFrame(animateFireworks);
 }
 
-function drawRockets() {
+function animateFireworks(timestamp) {
+    animationFrameId = null;
+    if (!fireworksActive || document.hidden) return;
+
+    const dt = lastFrameTime === 0
+        ? 1
+        : Math.min((timestamp - lastFrameTime) / (1000 / 60), 2);
+    lastFrameTime = timestamp;
+    drawSparks(dt);
+    drawRockets(dt);
+    requestFireworksFrame();
+}
+
+function drawRockets(dt) {
     context.save();
     context.lineCap = 'round';
 
@@ -262,9 +296,9 @@ function drawRockets() {
         const rocket = rockets[index];
         rocket.previousX = rocket.x;
         rocket.previousY = rocket.y;
-        rocket.x += rocket.velocityX;
-        rocket.y += rocket.velocityY;
-        rocket.velocityY += 0.035;
+        rocket.x += rocket.velocityX * dt;
+        rocket.y += rocket.velocityY * dt;
+        rocket.velocityY += 0.035 * dt;
 
         context.beginPath();
         context.moveTo(rocket.previousX, rocket.previousY);
@@ -284,7 +318,7 @@ function drawRockets() {
     context.restore();
 }
 
-function drawSparks() {
+function drawSparks(dt) {
     context.save();
     context.lineCap = 'round';
     context.globalCompositeOperation = 'destination-out';
@@ -294,7 +328,7 @@ function drawSparks() {
 
     for (let index = flares.length - 1; index >= 0; index -= 1) {
         const flare = flares[index];
-        flare.life -= 1;
+        flare.life -= dt;
         const progress = 1 - flare.life / flare.maxLife;
         const radius = Math.max(2, flare.maxRadius * progress);
         const alpha = Math.min(0.42, (flare.life / flare.maxLife) * 0.52);
@@ -311,11 +345,11 @@ function drawSparks() {
         const spark = sparks[index];
         spark.previousX = spark.x;
         spark.previousY = spark.y;
-        spark.x += spark.velocityX;
-        spark.y += spark.velocityY;
-        spark.velocityX *= spark.drag;
-        spark.velocityY = spark.velocityY * spark.drag + spark.gravity;
-        spark.life -= 1;
+        spark.x += spark.velocityX * dt;
+        spark.y += spark.velocityY * dt;
+        spark.velocityX *= spark.drag ** dt;
+        spark.velocityY = spark.velocityY * spark.drag ** dt + spark.gravity * dt;
+        spark.life -= dt;
 
         const alpha = Math.min(1, spark.life / 20) * (spark.twinkle && Math.random() > 0.8 ? 0.34 : 1);
         context.beginPath();
