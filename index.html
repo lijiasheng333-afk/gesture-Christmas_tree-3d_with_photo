@@ -19,6 +19,13 @@
 <body>
 
     <canvas id="fireworks" aria-hidden="true"></canvas>
+    <audio id="new-year-music" loop preload="none">
+        <source src="assets/new-year-music.flac" type="audio/flac">
+    </audio>
+    <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" aria-label="开启新年音乐">
+        <span aria-hidden="true">♫</span>
+        <span id="music-label">开启新年音乐</span>
+    </button>
 
     <main class="new-year-page">
         <div class="new-year-topline"><span>✦</span> NEW YEAR · 2027 <span>✦</span></div>

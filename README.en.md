@@ -6,7 +6,7 @@
 
 [**▶ Read your 2027 New Year Letter**](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/) · [中文](README.md)
 
-Enter a name to create a personal 2027 blessing letter, then share the link. This is a standalone static page with no external libraries, camera access, or build step.
+Enter a name to create a personal 2027 blessing letter, then enjoy continuous fireworks and looping music. Share the link to open the letter for its recipient. This is a standalone static page with no external libraries, camera access, or build step.
 
 ---
 

@@ -388,7 +388,44 @@ body {
     width: 100%;
     height: 100%;
     z-index: 3;
+    opacity: 0.96;
+    mix-blend-mode: screen;
     pointer-events: none;
+}
+
+.music-toggle {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid rgba(242, 200, 121, 0.38);
+    border-radius: 999px;
+    background: rgba(25, 11, 25, 0.76);
+    color: #f2c879;
+    cursor: pointer;
+    font: 11px ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(10px);
+    transition: background 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.music-toggle:hover,
+.music-toggle[aria-pressed='true'] {
+    border-color: rgba(255, 215, 143, 0.8);
+    background: rgba(93, 36, 54, 0.85);
+    box-shadow: 0 0 22px rgba(245, 168, 102, 0.2);
+}
+
+.music-toggle > span:first-child {
+    font-size: 17px;
+}
+
+.music-toggle[aria-pressed='true'] > span:first-child {
+    animation: music-note 900ms ease-in-out infinite alternate;
 }
 
 .new-year-page {
@@ -658,6 +695,26 @@ body {
 }
 
 @media (max-width: 480px) {
+    .music-toggle {
+        top: 12px;
+        right: 12px;
+        width: 39px;
+        height: 39px;
+        box-sizing: border-box;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .music-toggle > span:last-child {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .new-year-page {
         padding: 24px 17px 20px;
     }
@@ -678,7 +735,17 @@ body {
     }
 
     .draw-button,
-    .share-button {
+    .share-button,
+    .music-toggle {
         transition: none;
     }
+
+    .music-toggle[aria-pressed='true'] > span:first-child {
+        animation: none;
+    }
+}
+
+@keyframes music-note {
+    from { transform: translateY(1px) rotate(-8deg); }
+    to { transform: translateY(-2px) rotate(8deg); }
 }

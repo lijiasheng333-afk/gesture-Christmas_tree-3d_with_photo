@@ -27,8 +27,12 @@ const category = document.getElementById('fortune-category');
 const mantra = document.getElementById('fortune-mantra');
 const shareButton = document.getElementById('share-button');
 const shareStatus = document.getElementById('share-status');
+const music = document.getElementById('new-year-music');
+const musicToggle = document.getElementById('music-toggle');
+const musicLabel = document.getElementById('music-label');
 
 let activeName = '';
+music.volume = 0.55;
 
 form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -39,8 +43,19 @@ form.addEventListener('submit', (event) => {
     }
 
     revealBlessing(name);
-    launchFirework();
+    void playMusic();
 });
+
+musicToggle.addEventListener('click', () => {
+    if (music.paused) {
+        void playMusic();
+    } else {
+        music.pause();
+    }
+});
+
+music.addEventListener('play', updateMusicButton);
+music.addEventListener('pause', updateMusicButton);
 
 shareButton.addEventListener('click', async () => {
     const shareUrl = new URL(window.location.href);
@@ -92,6 +107,7 @@ function revealBlessing(name) {
     mantra.textContent = closing;
     shareStatus.textContent = '';
     card.hidden = false;
+    startFireworks();
 }
 
 function hashName(name) {
@@ -103,13 +119,14 @@ function hashName(name) {
     return hash >>> 0;
 }
 
-/* Canvas firework bursts keep the celebration independent of any external assets. */
 const canvas = document.getElementById('fireworks');
 const context = canvas.getContext('2d');
-const particles = [];
+const rockets = [];
+const sparks = [];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const colors = ['#ffd68a', '#f28b73', '#f5c2a1', '#fff1cc', '#d8a4c5'];
-let frame = 0;
+const colors = [45, 340, 12, 190, 275, 325, 55];
+const maxSparks = 900;
+let fireworksActive = false;
 
 function resizeCanvas() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -121,60 +138,165 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-if (!reduceMotion) {
-    window.setInterval(() => launchFirework(), 2600);
+function startFireworks() {
+    if (reduceMotion) {
+        explode(window.innerWidth / 2, window.innerHeight * 0.35, colors[0], 24, true);
+        drawSparks();
+        window.setTimeout(() => context.clearRect(0, 0, window.innerWidth, window.innerHeight), 900);
+        return;
+    }
+
+    if (fireworksActive) {
+        launchRocket();
+        return;
+    }
+
+    fireworksActive = true;
+    launchRocket();
+    window.setTimeout(launchRocket, 240);
+    scheduleFireworks();
     requestAnimationFrame(animateFireworks);
 }
 
-function launchFirework() {
-    const x = window.innerWidth * (0.18 + Math.random() * 0.64);
-    const y = window.innerHeight * (0.14 + Math.random() * 0.5);
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    const count = reduceMotion ? 14 : 42;
+function scheduleFireworks() {
+    if (!fireworksActive) return;
+    window.setTimeout(() => {
+        if (!fireworksActive) return;
+        launchRocket();
+        if (Math.random() > 0.7) window.setTimeout(launchRocket, 180);
+        scheduleFireworks();
+    }, 560 + Math.random() * 520);
+}
 
+function launchRocket() {
+    const x = window.innerWidth * (0.12 + Math.random() * 0.76);
+    const targetY = window.innerHeight * (0.12 + Math.random() * 0.43);
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    rockets.push({
+        x,
+        y: window.innerHeight + 8,
+        previousX: x,
+        previousY: window.innerHeight + 8,
+        targetY,
+        velocityX: (Math.random() - 0.5) * 1.4,
+        velocityY: -(6.5 + Math.random() * 2.5),
+        color,
+    });
+}
+
+function explode(x, y, color, count = 115, ring = Math.random() > 0.72) {
+    if (sparks.length > maxSparks) sparks.splice(0, sparks.length - maxSparks);
+
+    const offset = Math.random() * Math.PI * 2;
     for (let index = 0; index < count; index += 1) {
-        const angle = (Math.PI * 2 * index) / count;
-        const speed = 0.8 + Math.random() * 2.4;
-        particles.push({
+        const angle = offset + (Math.PI * 2 * index) / count;
+        const speed = ring ? 3.2 + Math.random() * 0.7 : 1 + Math.random() ** 0.48 * 5.2;
+        const hue = Math.random() > 0.82
+            ? colors[Math.floor(Math.random() * colors.length)]
+            : color;
+        const velocityX = Math.cos(angle) * speed;
+        const velocityY = Math.sin(angle) * speed;
+
+        sparks.push({
             x,
             y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            life: 45 + Math.random() * 20,
-            color,
+            previousX: x,
+            previousY: y,
+            velocityX,
+            velocityY,
+            drag: 0.982 + Math.random() * 0.011,
+            gravity: 0.035 + Math.random() * 0.025,
+            life: 48 + Math.random() * 48,
+            maxLife: 96,
+            radius: 0.8 + Math.random() * 1.8,
+            hue,
         });
-    }
-
-    if (reduceMotion) {
-        drawFireworks();
-        window.setTimeout(() => context.clearRect(0, 0, window.innerWidth, window.innerHeight), 350);
     }
 }
 
 function animateFireworks() {
+    if (!fireworksActive) return;
     requestAnimationFrame(animateFireworks);
-    if (++frame % 2 !== 0) return;
-    drawFireworks();
+    drawSparks();
+    drawRockets();
 }
 
-function drawFireworks() {
-    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    for (let index = particles.length - 1; index >= 0; index -= 1) {
-        const particle = particles[index];
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        particle.vy += 0.025;
-        particle.life -= 1;
-        context.globalAlpha = Math.min(particle.life / 24, 1);
-        context.fillStyle = particle.color;
+function drawRockets() {
+    context.save();
+    context.lineCap = 'round';
+
+    for (let index = rockets.length - 1; index >= 0; index -= 1) {
+        const rocket = rockets[index];
+        rocket.previousX = rocket.x;
+        rocket.previousY = rocket.y;
+        rocket.x += rocket.velocityX;
+        rocket.y += rocket.velocityY;
+        rocket.velocityY += 0.035;
+
         context.beginPath();
-        context.arc(particle.x, particle.y, 1.7, 0, Math.PI * 2);
-        context.fill();
-        if (particle.life <= 0) particles.splice(index, 1);
+        context.moveTo(rocket.previousX, rocket.previousY);
+        context.lineTo(rocket.x, rocket.y);
+        context.strokeStyle = `hsla(${rocket.color}, 100%, 78%, 0.95)`;
+        context.lineWidth = 2.4;
+        context.shadowBlur = 18;
+        context.shadowColor = `hsl(${rocket.color}, 100%, 70%)`;
+        context.stroke();
+
+        if (rocket.y <= rocket.targetY || rocket.velocityY >= 0) {
+            explode(rocket.x, rocket.y, rocket.color);
+            rockets.splice(index, 1);
+        }
     }
-    context.globalAlpha = 1;
+
+    context.restore();
 }
 
-if (!reduceMotion) {
-    window.setTimeout(() => launchFirework(), 800);
+function drawSparks() {
+    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    context.save();
+    context.lineCap = 'round';
+
+    for (let index = sparks.length - 1; index >= 0; index -= 1) {
+        const spark = sparks[index];
+        spark.previousX = spark.x;
+        spark.previousY = spark.y;
+        spark.x += spark.velocityX;
+        spark.y += spark.velocityY;
+        spark.velocityX *= spark.drag;
+        spark.velocityY = spark.velocityY * spark.drag + spark.gravity;
+        spark.life -= 1;
+
+        const alpha = Math.min(1, spark.life / 18);
+        context.beginPath();
+        context.moveTo(spark.previousX, spark.previousY);
+        context.lineTo(spark.x, spark.y);
+        context.strokeStyle = `hsla(${spark.hue}, 100%, 72%, ${alpha})`;
+        context.lineWidth = spark.radius;
+        context.shadowBlur = spark.radius * 8;
+        context.shadowColor = `hsl(${spark.hue}, 100%, 68%)`;
+        context.stroke();
+
+        if (spark.life <= 0) sparks.splice(index, 1);
+    }
+
+    context.restore();
+}
+
+async function playMusic() {
+    try {
+        await music.play();
+        shareStatus.textContent = '';
+    } catch (error) {
+        console.error('[new-year] 背景音乐播放失败', error);
+        musicLabel.textContent = '点我播放音乐';
+        shareStatus.textContent = '浏览器未允许自动播放，请点右上角音符播放音乐。';
+    }
+}
+
+function updateMusicButton() {
+    const playing = !music.paused;
+    musicToggle.setAttribute('aria-pressed', String(playing));
+    musicToggle.setAttribute('aria-label', playing ? '暂停新年音乐' : '开启新年音乐');
+    musicLabel.textContent = playing ? '音乐播放中 · 点击暂停' : '开启新年音乐';
 }
