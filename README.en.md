@@ -1,12 +1,20 @@
 <div align="center">
 
-# 🎄 Grand Luxury Tree
+# ✨ 2027 Fortune Blind Box
+
+**Draw a New Year fortune, then share your lucky note with friends.**
+
+[**▶ Play the 2027 Fortune Blind Box**](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/) · [中文](README.md)
+
+Enter a name to draw a fortune, then share a link that opens the same lucky note. This is a standalone static page with no external libraries, camera access, or build step.
+
+---
+
+## Original project: Grand Luxury Tree
 
 **Wave your hand and watch a Christmas tree made of thousands of particles burst into a nebula.**
 
-[**▶ Live Demo**](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/) · [中文](README.md)
-
-[![Live Demo](https://img.shields.io/badge/demo-live-d4af37?style=flat-square)](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/)
+[![Live Demo](https://img.shields.io/badge/original-project-d4af37?style=flat-square)](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/)
 [![Three.js](https://img.shields.io/badge/three.js-r160-000000?style=flat-square&logo=three.js&logoColor=white)](https://threejs.org/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-hand%20tracking-00897b?style=flat-square)](https://developers.google.com/mediapipe)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)

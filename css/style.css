@@ -369,3 +369,263 @@ input[type='file'] {
 @media (prefers-reduced-motion: reduce) {
     #onboarding { animation: none; }
 }
+
+/* ============ 2027 好运盲盒 ============ */
+body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #100a17;
+    background-image:
+        radial-gradient(ellipse at 50% 30%, rgba(116, 35, 54, 0.3), transparent 55%),
+        linear-gradient(160deg, #100a17, #21101d 58%, #110b18);
+    color: #fff4e5;
+    font-family: 'Times New Roman', 'Noto Serif SC', serif;
+}
+
+#fireworks {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.new-year-page {
+    position: relative;
+    z-index: 4;
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 20px 24px;
+    text-align: center;
+}
+
+.new-year-topline,
+.eyebrow {
+    color: #f2c879;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+}
+
+.new-year-topline {
+    margin-bottom: 20px;
+}
+
+.new-year-topline span {
+    color: #f17e6b;
+    padding: 0 8px;
+}
+
+.fortune-panel {
+    position: relative;
+    width: min(100%, 470px);
+    box-sizing: border-box;
+    padding: 39px 38px 34px;
+    overflow: hidden;
+    border: 1px solid rgba(245, 204, 139, 0.32);
+    border-radius: 220px 220px 24px 24px;
+    background: linear-gradient(150deg, rgba(47, 21, 37, 0.86), rgba(24, 16, 29, 0.94));
+    box-shadow: 0 25px 100px rgba(0, 0, 0, 0.42), inset 0 0 50px rgba(211, 132, 83, 0.08);
+    backdrop-filter: blur(12px);
+}
+
+.eyebrow {
+    margin: 0 0 13px;
+}
+
+.fortune-panel h1 {
+    margin: 0;
+    color: #fff4e5;
+    font-family: 'Noto Serif SC', 'Songti SC', serif;
+    font-size: clamp(36px, 9vw, 52px);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: 0.12em;
+    text-shadow: 0 2px 24px rgba(249, 183, 115, 0.18);
+}
+
+.fortune-panel h1 span {
+    color: #f2c879;
+}
+
+.intro {
+    margin: 16px 0 25px;
+    color: rgba(255, 244, 229, 0.69);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+#fortune-form {
+    display: grid;
+    gap: 11px;
+}
+
+#name-input {
+    width: 100%;
+    height: 47px;
+    box-sizing: border-box;
+    border: 1px solid rgba(245, 204, 139, 0.3);
+    border-radius: 8px;
+    outline: none;
+    background: rgba(10, 7, 15, 0.42);
+    color: #fff4e5;
+    font: 14px ui-sans-serif, system-ui, sans-serif;
+    text-align: center;
+}
+
+#name-input::placeholder {
+    color: rgba(255, 244, 229, 0.42);
+}
+
+#name-input:focus {
+    border-color: #f2c879;
+    box-shadow: 0 0 0 3px rgba(242, 200, 121, 0.12);
+}
+
+.draw-button,
+.share-button {
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font: 600 14px ui-sans-serif, system-ui, sans-serif;
+    transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.draw-button {
+    min-height: 50px;
+    background: linear-gradient(110deg, #f3cd84, #e99e68);
+    color: #35151d;
+    box-shadow: 0 7px 25px rgba(227, 151, 92, 0.2);
+}
+
+.draw-button:hover,
+.share-button:hover {
+    transform: translateY(-2px);
+}
+
+.draw-button:focus-visible,
+.share-button:focus-visible {
+    outline: 2px solid #fff4e5;
+    outline-offset: 3px;
+}
+
+.draw-button:disabled {
+    cursor: wait;
+    opacity: 0.72;
+}
+
+.draw-button span {
+    margin-right: 7px;
+}
+
+.fortune-card {
+    position: relative;
+    margin-top: 21px;
+    padding: 20px 17px 17px;
+    border: 1px solid rgba(245, 204, 139, 0.35);
+    border-radius: 12px;
+    background: rgba(10, 7, 15, 0.45);
+    animation: card-reveal 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.fortune-card[hidden] {
+    display: none;
+}
+
+.card-sparkle {
+    color: #f2c879;
+    font-size: 22px;
+}
+
+.fortune-greeting {
+    margin: 8px 0 7px;
+    color: #f2c879;
+    font-size: 14px;
+}
+
+.fortune-message {
+    margin: 0 auto;
+    max-width: 290px;
+    color: #fff4e5;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.fortune-category {
+    margin: 12px 0 16px;
+    color: rgba(255, 244, 229, 0.57);
+    font: 11px ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.12em;
+}
+
+.share-button {
+    padding: 10px 16px;
+    border: 1px solid rgba(242, 200, 121, 0.42);
+    background: rgba(242, 200, 121, 0.1);
+    color: #f2c879;
+    font-size: 12px;
+}
+
+.share-status {
+    min-height: 18px;
+    margin: 12px 0 0;
+    color: #f2c879;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+}
+
+.footer-note {
+    margin: 20px 0 0;
+    color: rgba(255, 244, 229, 0.48);
+    font: 11px ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.08em;
+}
+
+.footer-note span {
+    color: #ef8d78;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+@keyframes card-reveal {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 480px) {
+    .new-year-page {
+        padding: 24px 17px 20px;
+    }
+
+    .new-year-topline {
+        margin-bottom: 14px;
+    }
+
+    .fortune-panel {
+        padding: 35px 22px 24px;
+        border-radius: 170px 170px 20px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fortune-card {
+        animation: none;
+    }
+
+    .draw-button,
+    .share-button {
+        transition: none;
+    }
+}

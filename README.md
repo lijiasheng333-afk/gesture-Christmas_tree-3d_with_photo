@@ -1,6 +1,16 @@
 <div align="center">
 
-# 🎄 Grand Luxury Tree
+# ✨ 2027 好运盲盒
+
+**抽一支专属新年好运签，让烟花替你开个好头。**
+
+[**▶ 在线体验**](https://lijiasheng333-afk.github.io/gesture-Christmas_tree-3d_with_photo/)
+
+输入名字即可抽取好运签；一键分享专属链接，朋友打开后会看到同一支签。纯静态网页，无需摄像头、外部库或构建步骤。
+
+---
+
+## 原项目：Grand Luxury Tree
 
 **挥挥手，让一棵由几千个粒子组成的圣诞树炸裂成星云。**
 
